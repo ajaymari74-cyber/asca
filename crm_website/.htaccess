@@ -1,0 +1,38 @@
+# public_html/.htaccess
+
+# ----------------------------------------------------------------
+# 1. DEFAULT SECURITY MEASURES
+# ----------------------------------------------------------------
+<IfModule mod_headers.c>
+    # Prevents clickjacking
+    Header always append X-Frame-Options SAMEORIGIN
+    # Content type sniffing protection
+    Header set X-Content-Type-Options nosniff
+</IfModule>
+
+# Prevents browsing of directories that don't have an index file
+Options -Indexes
+
+# ----------------------------------------------------------------
+# 2. APPLICATION ROUTING
+# ----------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to sensitive folders
+    RewriteRule ^includes/ - [F,L]
+    RewriteRule ^sql/ - [F,L]
+    RewriteRule ^vendor/ - [F,L]
+    RewriteRule ^admin/layout/ - [F,L]
+    RewriteRule ^admin/layout/header\.php$ - [F,L]
+    RewriteRule ^admin/layout/footer\.php$ - [F,L]
+
+    # API Routing: Ensures requests to /api/resource go to the correct PHP file
+    RewriteRule ^api/([a-zA-Z0-9_-]+)/?$ api/$1_api.php [QSA,L]
+    RewriteRule ^api/([a-zA-Z0-9_-]+)/([0-9]+)/?$ api/$1_api.php [QSA,L]
+
+    # Clean URL Rewriting: Allows accessing files without the .php extension (e.g., /contact)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([^\.]+)$ $1.php [NC,L]
+</IfModule>

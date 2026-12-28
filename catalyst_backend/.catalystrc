@@ -1,0 +1,30 @@
+{
+  "defaults": {
+    "project": 1,
+    "env": 1
+  },
+  "actives": {
+    "project": 1,
+    "env": 1
+  },
+  "projects": [
+    {
+      "idx": 1,
+      "id": "114198000000066001",
+      "name": "ascamobileapp2k",
+      "domain": {
+        "id": "50049461484",
+        "name": "ascamobileapp2k-60099727853.development"
+      },
+      "timezone": "Asia/Kolkata",
+      "env": [
+        {
+          "idx": 1,
+          "id": "60099727853",
+          "name": "Development",
+          "type": 3
+        }
+      ]
+    }
+  ]
+}
