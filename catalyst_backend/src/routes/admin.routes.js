@@ -37,6 +37,13 @@ router.post('/auth/login', async (req, res) => {
     }, 'Login successful.');
   } catch (err) {
     console.error('[POST /api/auth/login]', err);
+    if (err.code === 'ER_ACCESS_DENIED_ERROR' || err.code === 'ECONNREFUSED' || err.code === 'ETIMEDOUT') {
+      return fail(
+        res,
+        'Database connection blocked by Hostinger Remote MySQL. Whitelist Catalyst IP (103.89.74.25) or % in Hostinger hPanel.',
+        503
+      );
+    }
     return fail(res, 'Login failed.');
   }
 });
