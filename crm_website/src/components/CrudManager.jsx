@@ -192,7 +192,7 @@ export default function CrudManager({ moduleConfig }) {
           <button
             type="button"
             onClick={loadData}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3.5 py-2.5 text-sm font-medium text-[var(--asca-ink)] transition hover:border-[var(--asca-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3 py-1.5 text-xs font-medium text-[var(--asca-ink)] transition hover:bg-[var(--asca-bg)]"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -200,7 +200,7 @@ export default function CrudManager({ moduleConfig }) {
           <button
             type="button"
             onClick={openCreate}
-            className="asca-btn-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-md transition"
+            className="asca-btn-gradient inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium transition"
           >
             <Plus className="h-4 w-4" />
             Add New
@@ -222,7 +222,7 @@ export default function CrudManager({ moduleConfig }) {
       )}
 
       {/* Search & Count */}
-      <div className="asca-card overflow-hidden rounded-2xl">
+      <div className="asca-card overflow-hidden rounded-lg">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--asca-border)] px-4 py-3.5">
           <div className="relative w-full max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--asca-muted)]" />
@@ -231,7 +231,7 @@ export default function CrudManager({ moduleConfig }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Search ${moduleConfig.title.toLowerCase()}...`}
-              className="w-full rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] py-2 pl-9 pr-3 text-sm text-[var(--asca-ink)] placeholder:text-[var(--asca-muted)] focus:border-[var(--asca-primary)] focus:outline-none"
+              className="w-full rounded-md border border-[var(--asca-border)] bg-[var(--asca-bg)] py-1.5 pl-9 pr-3 text-sm text-[var(--asca-ink)] placeholder:text-[var(--asca-muted)] focus:border-[var(--asca-primary)] focus:bg-[var(--asca-surface)] focus:outline-none"
             />
           </div>
           <span className="rounded-full bg-[var(--asca-surface-2)] px-3 py-1 text-xs font-semibold text-[var(--asca-primary)]">

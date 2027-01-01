@@ -1,18 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Award,
-  BookOpen,
-  Briefcase,
-  Calendar,
+  ArrowRight,
   CheckCircle2,
   ExternalLink,
   Mail,
-  Plus,
   RefreshCw,
   Save,
   Trash2,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { api, checkHealth } from '../lib/api';
 import HealthBanner from '../components/HealthBanner';
@@ -40,47 +35,59 @@ export function DashboardHome({ onNavigate }) {
 
   async function invalidateCache() {
     const res = await api.post('/cache/invalidate', { prefixes: [] });
-    setCacheMsg(res.ok ? 'Mobile app cache cleared — fresh data synced!' : res.message);
+    setCacheMsg(res.ok ? 'API cache cleared. Mobile app will load fresh data.' : res.message);
     setTimeout(() => setCacheMsg(''), 3500);
   }
 
   const kpis = [
-    { key: 'master', label: 'Members', value: stats.members ?? 0, icon: Users, color: 'from-indigo-500 to-violet-500' },
-    { key: 'activities', label: 'Activities', value: stats.activities ?? 0, icon: Calendar, color: 'from-emerald-500 to-teal-500' },
-    { key: 'placements', label: 'Placements', value: stats.placements ?? 0, icon: Briefcase, color: 'from-cyan-500 to-sky-500' },
-    { key: 'questionbank', label: 'BCA Question Bank', value: stats.bca_question_papers ?? 0, icon: BookOpen, color: 'from-violet-500 to-fuchsia-500' },
-    { key: 'awards', label: 'Awards & Honors', value: stats.awards ?? 0, icon: Award, color: 'from-amber-500 to-orange-500' },
+    { key: 'master', label: 'Registered Members', value: stats.members ?? 0, sub: 'Students, faculty & alumni' },
+    { key: 'activities', label: 'Events & Activities', value: stats.activities ?? 0, sub: 'With reports & galleries' },
+    { key: 'placements', label: 'Placements', value: stats.placements ?? 0, sub: 'Verified student offers' },
+    { key: 'questionbank', label: 'BCA Question Papers', value: stats.bca_question_papers ?? 0, sub: 'Digital repository' },
+    { key: 'awards', label: 'Awards & Honors', value: stats.awards ?? 0, sub: 'Department recognitions' },
+  ];
+
+  const shortcuts = [
+    { key: 'master', label: 'Members Directory', desc: 'Edit faculty & student profiles, photos, and app logins' },
+    { key: 'files', label: 'File Manager', desc: 'Bulk upload folders, re-upload images, and organize assets' },
+    { key: 'activities', label: 'Activities & Reports', desc: 'Manage event banners, invitations, and PDF reports' },
+    { key: 'questionbank', label: 'Question Bank', desc: 'Publish BCA examination papers for mobile access' },
+    { key: 'brand-logos', label: 'Brand Logos', desc: 'Maintain v1, v2, and active v3 main emblem' },
+    { key: 'settings', label: 'System Settings', desc: 'Update department contact details and app text' },
   ];
 
   return (
     <div className="animate-fade-up space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--asca-border)] pb-5">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[var(--asca-ink)]">Dashboard Overview</h1>
-          <p className="text-sm text-[var(--asca-muted)]">Real-time control center for ASCA Portal &amp; Flutter Mobile App</p>
+          <h1 className="text-xl font-semibold text-[var(--asca-ink)]">Overview</h1>
+          <p className="mt-0.5 text-sm text-[var(--asca-muted)]">
+            Live department metrics and system status for ASCA.
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={invalidateCache}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3.5 py-2.5 text-xs font-semibold transition hover:border-[var(--asca-primary)]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3 py-1.5 text-xs font-medium text-[var(--asca-ink)] transition hover:bg-[var(--asca-bg)]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Sync Mobile App Cache
+            Sync app cache
           </button>
           <a
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3.5 py-2.5 text-xs font-semibold transition hover:border-[var(--asca-primary)]"
+            className="asca-btn-gradient inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-medium"
           >
-            View Live Portal <ExternalLink className="h-3.5 w-3.5" />
+            Open public site
+            <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       </div>
 
       {cacheMsg && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-500">
+        <div className="flex items-center gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
           <CheckCircle2 className="h-4 w-4" />
           {cacheMsg}
         </div>
@@ -88,50 +95,42 @@ export function DashboardHome({ onNavigate }) {
 
       <HealthBanner health={health} onRefresh={refresh} loading={loading} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {kpis.map((k) => {
-          const Icon = k.icon;
-          return (
-            <button
-              key={k.key}
-              type="button"
-              onClick={() => onNavigate(k.key)}
-              className="asca-card group flex flex-col items-start rounded-2xl p-5 text-left transition hover:-translate-y-0.5 hover:border-[var(--asca-primary)]"
-            >
-              <div className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md ${k.color}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <p className="font-display text-3xl font-bold text-[var(--asca-ink)]">{k.value}</p>
-              <p className="mt-0.5 text-xs font-semibold text-[var(--asca-muted)]">{k.label}</p>
-            </button>
-          );
-        })}
+      {/* Clean Architectural KPI Strip */}
+      <div className="grid grid-cols-2 divide-y divide-[var(--asca-border)] overflow-hidden rounded-lg border border-[var(--asca-border)] bg-[var(--asca-surface)] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+        {kpis.map((k) => (
+          <button
+            key={k.key}
+            type="button"
+            onClick={() => onNavigate(k.key)}
+            className="p-5 text-left transition hover:bg-[var(--asca-bg)]"
+          >
+            <p className="text-xs font-medium text-[var(--asca-muted)]">{k.label}</p>
+            <p className="tabular-nums mt-2 text-2xl font-semibold tracking-tight text-[var(--asca-ink)]">
+              {k.value}
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--asca-muted)]">{k.sub}</p>
+          </button>
+        ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="asca-card rounded-2xl p-5">
-          <h2 className="font-display mb-3 text-base font-bold">Quick Manage</h2>
-          <div className="flex flex-wrap gap-2">
-            {['activities', 'announcements', 'questionbank', 'gallery', 'master', 'brand-logos', 'contact', 'settings'].map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => onNavigate(k)}
-                className="rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3.5 py-2 text-xs font-semibold capitalize text-[var(--asca-ink)] transition hover:border-[var(--asca-primary)] hover:text-[var(--asca-primary)]"
-              >
-                {k.replace('-', ' ')}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="asca-card rounded-2xl p-5">
-          <h2 className="font-display mb-2 text-base font-bold">Connected Endpoints</h2>
-          <div className="space-y-1.5 text-xs text-[var(--asca-muted)]">
-            <p><strong className="text-[var(--asca-ink)]">API Base:</strong> <code className="break-all">{api.baseUrl}</code></p>
-            <p><strong className="text-[var(--asca-ink)]">Health Check:</strong> <code className="break-all">{api.healthUrl}</code></p>
-            <p><strong className="text-[var(--asca-ink)]">Question Bank DB:</strong> <code>u671259361_question_bank</code> (Mobile: BCA Only)</p>
-          </div>
-        </div>
+      {/* Shortcuts Table-like Grid */}
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {shortcuts.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            onClick={() => onNavigate(s.key)}
+            className="group asca-card flex items-start justify-between gap-3 rounded-lg p-4 text-left transition hover:border-[var(--asca-primary)]"
+          >
+            <div>
+              <p className="text-sm font-semibold text-[var(--asca-ink)] group-hover:text-[var(--asca-primary)]">
+                {s.label}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--asca-muted)]">{s.desc}</p>
+            </div>
+            <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--asca-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--asca-primary)]" />
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -166,40 +165,40 @@ export function ContactInbox() {
 
   return (
     <div className="animate-fade-up space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between border-b border-[var(--asca-border)] pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Contact Inbox</h1>
-          <p className="text-sm text-[var(--asca-muted)]">Messages received from mobile app &amp; web portal</p>
+          <h1 className="text-xl font-semibold">Inbox</h1>
+          <p className="mt-0.5 text-sm text-[var(--asca-muted)]">Inquiries submitted via portal and mobile app.</p>
         </div>
-        <button type="button" onClick={load} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3.5 py-2 text-xs font-semibold">
+        <button type="button" onClick={load} className="inline-flex items-center gap-1.5 rounded-md border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3 py-1.5 text-xs font-medium">
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
       </div>
-      {error && <div className="rounded-xl bg-rose-500/10 p-4 text-sm text-rose-500">{error}</div>}
-      <div className="space-y-3">
+      {error && <div className="rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600">{error}</div>}
+      <div className="divide-y divide-[var(--asca-border)] overflow-hidden rounded-lg border border-[var(--asca-border)] bg-[var(--asca-surface)]">
         {items.length === 0 && !loading && (
-          <div className="asca-card rounded-2xl p-12 text-center text-sm text-[var(--asca-muted)]">No contact messages yet.</div>
+          <div className="p-12 text-center text-sm text-[var(--asca-muted)]">No messages yet.</div>
         )}
         {items.map((m) => (
-          <div key={m.id} className="asca-card rounded-2xl p-5">
+          <div key={m.id} className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-[var(--asca-primary)]" />
-                  <h3 className="font-semibold">{m.subject || 'Inquiry'}</h3>
-                  <span className="rounded-full bg-[var(--asca-surface-2)] px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[var(--asca-primary)]">
+                  <Mail className="h-4 w-4 text-[var(--asca-muted)]" />
+                  <h3 className="text-sm font-semibold">{m.subject || 'Inquiry'}</h3>
+                  <span className="rounded border border-[var(--asca-border)] bg-[var(--asca-bg)] px-2 py-0.5 text-[11px] font-medium capitalize text-[var(--asca-muted)]">
                     {m.status || 'new'}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-[var(--asca-muted)]">{m.name} • {m.email} {m.mobile ? `• ${m.mobile}` : ''}</p>
+                <p className="mt-1 text-xs text-[var(--asca-muted)]">{m.name} · {m.email} {m.mobile ? `· ${m.mobile}` : ''}</p>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 {['new', 'read', 'replied'].map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setStatus(m.id, st)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
+                    className={`rounded px-2.5 py-1 text-[11px] font-medium capitalize transition ${
                       m.status === st
                         ? 'bg-[var(--asca-primary)] text-white'
                         : 'border border-[var(--asca-border)] text-[var(--asca-muted)] hover:text-[var(--asca-ink)]'
@@ -208,7 +207,7 @@ export function ContactInbox() {
                     {st}
                   </button>
                 ))}
-                <button type="button" onClick={() => remove(m.id)} className="rounded-lg border border-[var(--asca-border)] p-1.5 text-rose-500 hover:bg-rose-500/10">
+                <button type="button" onClick={() => remove(m.id)} className="ml-1 rounded border border-[var(--asca-border)] p-1.5 text-rose-500 hover:bg-rose-500/10">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -239,38 +238,38 @@ export function SettingsPage() {
     setSaving(true);
     const res = await api.put('/settings', { settings });
     setSaving(false);
-    setMsg(res.ok ? 'Settings saved & synced to mobile app!' : res.message);
+    setMsg(res.ok ? 'Settings saved and synced.' : res.message);
     setTimeout(() => setMsg(''), 3500);
   }
 
   return (
     <form onSubmit={save} className="animate-fade-up space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--asca-border)] pb-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">App Settings</h1>
-          <p className="text-sm text-[var(--asca-muted)]">Live branding, college contact &amp; legal texts reflected in the mobile app</p>
+          <h1 className="text-xl font-semibold">Settings</h1>
+          <p className="mt-0.5 text-sm text-[var(--asca-muted)]">Department metadata, branding, and legal content.</p>
         </div>
-        <button type="submit" disabled={saving} className="asca-btn-gradient inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-md">
-          <Save className="h-4 w-4" />
-          {saving ? 'Saving...' : 'Save All Settings'}
+        <button type="submit" disabled={saving} className="asca-btn-gradient inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-medium">
+          <Save className="h-3.5 w-3.5" />
+          {saving ? 'Saving…' : 'Save changes'}
         </button>
       </div>
-      {msg && <div className="rounded-xl bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-500">{msg}</div>}
-      <div className="asca-card grid gap-4 rounded-2xl p-6 md:grid-cols-2">
+      {msg && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">{msg}</div>}
+      <div className="asca-card grid gap-4 rounded-lg p-6 md:grid-cols-2">
         {loading ? (
-          <p className="text-sm text-[var(--asca-muted)]">Loading settings...</p>
+          <p className="text-sm text-[var(--asca-muted)]">Loading settings…</p>
         ) : Object.keys(settings).length === 0 ? (
-          <p className="text-sm text-[var(--asca-muted)]">No settings available yet (check DB connection).</p>
+          <p className="text-sm text-[var(--asca-muted)]">No settings found.</p>
         ) : (
           Object.entries(settings).map(([k, v]) => (
             <div key={k}>
-              <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-[var(--asca-muted)]">
+              <label className="mb-1 block text-xs font-medium text-[var(--asca-muted)]">
                 {k.replace(/_/g, ' ')}
               </label>
               <input
                 value={v ?? ''}
                 onChange={(e) => setSettings((prev) => ({ ...prev, [k]: e.target.value }))}
-                className="w-full rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3.5 py-2.5 text-sm focus:border-[var(--asca-primary)] focus:outline-none"
+                className="w-full rounded-md border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm focus:border-[var(--asca-primary)] focus:bg-[var(--asca-surface)] focus:outline-none"
               />
             </div>
           ))
@@ -296,7 +295,7 @@ export function UsersPage() {
   async function create(e) {
     e.preventDefault();
     const res = await api.post('/users', form);
-    setMsg(res.ok ? 'User created!' : res.message);
+    setMsg(res.ok ? 'Administrator created.' : res.message);
     if (res.ok) {
       setForm({ username: '', email: '', password: '', role: 'staff' });
       load();
@@ -304,55 +303,55 @@ export function UsersPage() {
   }
 
   async function remove(id) {
-    if (!window.confirm('Delete this CRM user?')) return;
+    if (!window.confirm('Delete this administrator?')) return;
     await api.del(`/users/${id}`);
     load();
   }
 
   return (
     <div className="animate-fade-up space-y-5">
-      <div>
-        <h1 className="font-display text-2xl font-bold">CRM Admin Users</h1>
-        <p className="text-sm text-[var(--asca-muted)]">Manage admin &amp; staff accounts for this CRM</p>
+      <div className="border-b border-[var(--asca-border)] pb-4">
+        <h1 className="text-xl font-semibold">Administrators</h1>
+        <p className="mt-0.5 text-sm text-[var(--asca-muted)]">Manage console access accounts and roles.</p>
       </div>
-      {msg && <div className="rounded-xl bg-[var(--asca-surface-2)] px-4 py-2.5 text-sm font-medium text-[var(--asca-primary)]">{msg}</div>}
-      <form onSubmit={create} className="asca-card grid gap-3 rounded-2xl p-5 sm:grid-cols-5">
-        <input required placeholder="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} className="rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm" />
-        <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm" />
-        <input required type="password" minLength={6} placeholder="Password (6+ chars)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm" />
-        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="rounded-xl border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm">
+      {msg && <div className="rounded-md border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3.5 py-2 text-xs font-medium">{msg}</div>}
+      <form onSubmit={create} className="asca-card grid gap-3 rounded-lg p-4 sm:grid-cols-5">
+        <input required placeholder="Username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} className="rounded-md border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm" />
+        <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="rounded-md border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm" />
+        <input required type="password" minLength={6} placeholder="Password (6+ chars)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="rounded-md border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm" />
+        <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="rounded-md border border-[var(--asca-border)] bg-[var(--asca-bg)] px-3 py-2 text-sm">
           <option value="staff">Staff</option>
           <option value="admin">Admin</option>
         </select>
-        <button type="submit" className="asca-btn-gradient inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold">
-          <UserPlus className="h-4 w-4" /> Add User
+        <button type="submit" className="asca-btn-gradient inline-flex items-center justify-center gap-1.5 rounded-md px-4 py-2 text-xs font-medium">
+          <UserPlus className="h-3.5 w-3.5" /> Add account
         </button>
       </form>
-      <div className="asca-card overflow-hidden rounded-2xl">
+      <div className="asca-card overflow-hidden rounded-lg">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--asca-border)] text-xs uppercase text-[var(--asca-muted)]">
-              <th className="px-4 py-3">Username</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Role</th>
-              <th className="px-4 py-3 text-right">Action</th>
+            <tr className="border-b border-[var(--asca-border)] bg-[var(--asca-bg)] text-xs font-medium text-[var(--asca-muted)]">
+              <th className="px-4 py-2.5">Username</th>
+              <th className="px-4 py-2.5">Email</th>
+              <th className="px-4 py-2.5">Role</th>
+              <th className="px-4 py-2.5 text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--asca-border)]">
             {users.map((u) => (
-              <tr key={u.user_id}>
-                <td className="px-4 py-3 font-semibold">{u.username}</td>
-                <td className="px-4 py-3 text-[var(--asca-muted)]">{u.email || '—'}</td>
-                <td className="px-4 py-3"><span className="rounded-lg bg-[var(--asca-surface-2)] px-2 py-0.5 text-xs font-semibold capitalize text-[var(--asca-primary)]">{u.role}</span></td>
-                <td className="px-4 py-3 text-right">
-                  <button type="button" onClick={() => remove(u.user_id)} className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10">
+              <tr key={u.user_id} className="hover:bg-[var(--asca-bg)]/60">
+                <td className="px-4 py-2.5 font-medium">{u.username}</td>
+                <td className="px-4 py-2.5 text-[var(--asca-muted)]">{u.email || '—'}</td>
+                <td className="px-4 py-2.5"><span className="rounded border border-[var(--asca-border)] bg-[var(--asca-bg)] px-2 py-0.5 text-xs font-medium capitalize">{u.role}</span></td>
+                <td className="px-4 py-2.5 text-right">
+                  <button type="button" onClick={() => remove(u.user_id)} className="rounded p-1.5 text-rose-500 hover:bg-rose-500/10">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </td>
               </tr>
             ))}
             {users.length === 0 && (
-              <tr><td colSpan={4} className="px-4 py-8 text-center text-[var(--asca-muted)]"><Plus className="mx-auto mb-1 h-4 w-4" />No users loaded</td></tr>
+              <tr><td colSpan={4} className="px-4 py-8 text-center text-xs text-[var(--asca-muted)]">No accounts loaded.</td></tr>
             )}
           </tbody>
         </table>

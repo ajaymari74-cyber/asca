@@ -12,10 +12,7 @@ function initialTheme() {
   } catch {
     // ignore storage errors
   }
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
-    return 'light';
-  }
-  return 'dark';
+  return 'light';
 }
 
 export function ThemeProvider({ children }) {

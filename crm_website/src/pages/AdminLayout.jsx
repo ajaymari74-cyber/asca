@@ -5,6 +5,7 @@ import {
   BookOpen,
   Briefcase,
   Calendar,
+  ExternalLink,
   FolderOpen,
   Globe,
   Handshake,
@@ -37,15 +38,15 @@ import FileManager from './FileManager';
 
 const NAV_GROUPS = [
   {
-    label: 'Overview',
+    label: 'Workspace',
     items: [
-      { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { key: 'files', label: 'File & Media Manager', icon: FolderOpen },
-      { key: 'contact', label: 'Contact Inbox', icon: Mail },
+      { key: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+      { key: 'files', label: 'File Manager', icon: FolderOpen },
+      { key: 'contact', label: 'Inbox', icon: Mail },
     ],
   },
   {
-    label: 'Academics & People',
+    label: 'People & Academics',
     items: [
       { key: 'master', label: 'Members Directory', icon: Users },
       { key: 'committees', label: 'Committees', icon: UserCheck },
@@ -69,12 +70,12 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: 'Branding & System',
+    label: 'System',
     items: [
       { key: 'brand-logos', label: 'Brand Logos', icon: Palette },
       { key: 'social-links', label: 'Social Links', icon: Globe },
-      { key: 'settings', label: 'App Settings', icon: Settings },
-      { key: 'users', label: 'CRM Users', icon: Shield },
+      { key: 'settings', label: 'Settings', icon: Settings },
+      { key: 'users', label: 'Administrators', icon: Shield },
     ],
   },
 ];
@@ -112,29 +113,32 @@ export default function AdminLayout() {
     return <DashboardHome onNavigate={selectTab} />;
   }
 
+  const activeLabel =
+    NAV_GROUPS.flatMap((g) => g.items).find((i) => i.key === active)?.label || 'Overview';
+
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-[var(--asca-border)] px-5 py-4">
-        <Link to="/" className="flex items-center gap-3">
-          <BrandLogo size={38} />
-          <div className="leading-tight">
-            <p className="font-display text-base font-bold">ASCA CRM</p>
-            <p className="text-[10px] font-medium text-[var(--asca-muted)]">React Edition 2026</p>
+      <div className="flex items-center justify-between border-b border-[var(--asca-border)] px-4 py-3.5">
+        <Link to="/" className="flex items-center gap-2.5">
+          <BrandLogo size={32} />
+          <div className="leading-none">
+            <p className="text-sm font-semibold text-[var(--asca-ink)]">ASCA Console</p>
+            <p className="mt-0.5 text-[11px] text-[var(--asca-muted)]">GASCKK • BCA</p>
           </div>
         </Link>
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
-          className="rounded-lg p-1.5 text-[var(--asca-muted)] lg:hidden"
+          className="rounded-md p-1 text-[var(--asca-muted)] hover:bg-[var(--asca-bg)] lg:hidden"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4">
         {NAV_GROUPS.map((g) => (
           <div key={g.label}>
-            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--asca-muted)]">
+            <p className="mb-1 px-2.5 text-[11px] font-medium text-[var(--asca-muted)]">
               {g.label}
             </p>
             <div className="space-y-0.5">
@@ -146,13 +150,13 @@ export default function AdminLayout() {
                     key={item.key}
                     type="button"
                     onClick={() => selectTab(item.key)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition ${
+                    className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] transition ${
                       isAct
-                        ? 'asca-btn-gradient shadow-sm'
-                        : 'text-[var(--asca-muted)] hover:bg-[var(--asca-surface-2)]/60 hover:text-[var(--asca-ink)]'
+                        ? 'bg-[var(--asca-surface-2)] font-semibold text-[var(--asca-primary)]'
+                        : 'font-medium text-[var(--asca-muted)] hover:bg-[var(--asca-bg)] hover:text-[var(--asca-ink)]'
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon className={`h-4 w-4 shrink-0 ${isAct ? 'text-[var(--asca-primary)]' : 'opacity-75'}`} />
                     <span className="truncate">{item.label}</span>
                   </button>
                 );
@@ -162,69 +166,76 @@ export default function AdminLayout() {
         ))}
       </nav>
 
-      <div className="border-t border-[var(--asca-border)] p-4">
-        <div className="mb-3 rounded-xl bg-[var(--asca-bg)] px-3 py-2.5">
-          <p className="truncate text-xs font-bold text-[var(--asca-ink)]">{user?.username || 'Admin'}</p>
-          <p className="truncate text-[11px] capitalize text-[var(--asca-muted)]">{user?.role || 'staff'}</p>
+      <div className="border-t border-[var(--asca-border)] p-3">
+        <div className="mb-2.5 flex items-center justify-between gap-2 px-1.5">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-[var(--asca-ink)]">{user?.username || 'Admin'}</p>
+            <p className="truncate text-[11px] capitalize text-[var(--asca-muted)]">{user?.role || 'staff'}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+            title="Sign out"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--asca-border)] px-2.5 text-xs font-medium text-[var(--asca-muted)] transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Exit
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            logout();
-            navigate('/login');
-          }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-500/25 bg-rose-500/10 py-2 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/20"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Sign Out
-        </button>
       </div>
     </div>
   );
 
   return (
     <div className="flex min-h-screen bg-[var(--asca-bg)] text-[var(--asca-ink)]">
-      {/* Desktop Sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-[var(--asca-border)] bg-[var(--asca-surface)] lg:block">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-[var(--asca-border)] bg-[var(--asca-surface)] lg:block">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer */}
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
-          <aside className="relative z-10 h-full w-72 border-r border-[var(--asca-border)] bg-[var(--asca-surface)] shadow-2xl">
+          <div className="fixed inset-0 bg-slate-950/50" onClick={() => setDrawerOpen(false)} />
+          <aside className="relative z-10 h-full w-64 border-r border-[var(--asca-border)] bg-[var(--asca-surface)] shadow-xl">
             {sidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-[var(--asca-border)] asca-glass px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[var(--asca-border)] bg-[var(--asca-surface)] px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--asca-border)] bg-[var(--asca-surface)] lg:hidden"
+              aria-label="Open navigation"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--asca-border)] lg:hidden"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
-            <HealthBanner health={health} compact />
+            <div className="flex items-center gap-2 text-xs text-[var(--asca-muted)]">
+              <span className="hidden sm:inline">Console</span>
+              <span className="hidden sm:inline">/</span>
+              <span className="font-semibold text-[var(--asca-ink)]">{activeLabel}</span>
+            </div>
           </div>
+
           <div className="flex items-center gap-2.5">
+            <HealthBanner health={health} compact />
             <Link
               to="/"
-              className="hidden rounded-xl border border-[var(--asca-border)] bg-[var(--asca-surface)] px-3 py-2 text-xs font-semibold hover:border-[var(--asca-primary)] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md border border-[var(--asca-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--asca-muted)] transition hover:bg-[var(--asca-bg)] hover:text-[var(--asca-ink)] sm:inline-flex"
             >
-              Public Site
+              Portal
+              <ExternalLink className="h-3 w-3" />
             </Link>
             <ThemeToggle />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 sm:p-6">
           {renderContent()}
         </main>
         <Footer />
