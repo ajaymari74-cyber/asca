@@ -265,7 +265,7 @@ export const CRM_MODULES = {
   mentors: {
     key: 'mentors',
     title: 'Faculty Mentors',
-    subtitle: 'Department mentors guiding ASCA',
+    subtitle: 'Department mentors guiding ASCA (re-upload faculty photos inside Members Directory)',
     endpoint: '/mentors',
     getPath: '/mentors',
     listKey: 'mentors',

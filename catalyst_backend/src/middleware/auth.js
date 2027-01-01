@@ -14,7 +14,7 @@ function signToken(user) {
       email: user.email || null,
     },
     JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: '3650d' }
   );
 }
 

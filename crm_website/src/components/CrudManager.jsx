@@ -11,6 +11,14 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import MediaPickerField from './MediaPickerField';
+import FileManager from '../pages/FileManager';
+
+function isMediaField(field) {
+  return /(_url|file_link|logo_url|img_url|banner_url|invitation_url|thumbnail_url|pdf_url)$/i.test(
+    field.name
+  );
+}
 
 function buildInitialValues(fields, row = null) {
   const out = {};
@@ -48,6 +56,8 @@ export default function CrudManager({ moduleConfig }) {
   const [pwTarget, setPwTarget] = useState(null);
   const [pwValue, setPwValue] = useState('');
   const [pwEnabled, setPwEnabled] = useState(true);
+  const [browser, setBrowser] = useState(null); // { folder, onPick }
+  const [cacheBust, setCacheBust] = useState(() => Date.now());
 
   const showToast = (text, kind = 'success') => {
     setToast({ text, kind });
@@ -133,6 +143,7 @@ export default function CrudManager({ moduleConfig }) {
     setSaving(false);
     if (res.ok) {
       setDrawerOpen(false);
+      setCacheBust(Date.now());
       showToast(editingRow ? 'Updated & synced to mobile app!' : 'Created & synced to mobile app!');
       loadData();
     } else {
@@ -272,19 +283,29 @@ export default function CrudManager({ moduleConfig }) {
                     {moduleConfig.columns.map((c) => {
                       const val = row[c.key];
                       if (c.type === 'image') {
+                        const rawSrc = val ? String(val).trim() : '';
+                        const fullSrc = rawSrc
+                          ? /^https?:\/\//i.test(rawSrc)
+                            ? `${rawSrc}${rawSrc.includes('?') ? '&' : '?'}v=${cacheBust}`
+                            : `/${rawSrc.replace(/^\/+/, '')}?v=${cacheBust}`
+                          : '';
                         return (
                           <td key={c.key} className="px-4 py-2.5">
-                            {val ? (
-                              <div className="flex h-11 w-16 items-center justify-center rounded-lg border border-[var(--asca-border)] bg-white p-0.5">
+                            {fullSrc ? (
+                              <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl border border-[var(--asca-border)] bg-white p-0.5">
                                 <img
-                                  src={val}
+                                  key={fullSrc}
+                                  src={fullSrc}
                                   alt=""
                                   className="h-full w-full object-contain"
                                   loading="lazy"
+                                  onError={(e) => {
+                                    e.currentTarget.style.visibility = 'hidden';
+                                  }}
                                 />
                               </div>
                             ) : (
-                              <div className="flex h-11 w-16 items-center justify-center rounded-lg bg-[var(--asca-bg)] text-[10px] text-[var(--asca-muted)]">
+                              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--asca-bg)] text-[10px] text-[var(--asca-muted)]">
                                 None
                               </div>
                             )}
@@ -406,6 +427,17 @@ export default function CrudManager({ moduleConfig }) {
                         />
                         {f.label}
                       </label>
+                    ) : isMediaField(f) ? (
+                      <MediaPickerField
+                        label={f.label}
+                        required={f.required}
+                        folder={moduleConfig.key}
+                        value={formValues[f.name] ?? ''}
+                        onChange={(val) =>
+                          setFormValues((prev) => ({ ...prev, [f.name]: val }))
+                        }
+                        onBrowse={(folder, onPick) => setBrowser({ folder, onPick })}
+                      />
                     ) : (
                       <>
                         <label className="mb-1.5 block text-xs font-semibold text-[var(--asca-muted)]">
@@ -529,6 +561,22 @@ export default function CrudManager({ moduleConfig }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+      {/* Media Manager Browser Modal */}
+      {browser && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-3xl border border-[var(--asca-border)] bg-[var(--asca-surface)] p-5 shadow-2xl">
+            <FileManager
+              initialPath={browser.folder}
+              pickerMode
+              onSelectFile={(relPath) => {
+                browser.onPick(relPath);
+                setBrowser(null);
+              }}
+              onClose={() => setBrowser(null)}
+            />
+          </div>
         </div>
       )}
     </div>

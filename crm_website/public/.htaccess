@@ -1,8 +1,21 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Preserve Authorization header for PHP JWT authentication on Apache/LiteSpeed
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  # Same-origin proxy for /health and /api/* -> Zoho Catalyst AppSail (ZERO CORS errors!)
+  RewriteRule ^health/?$ api_proxy.php?__route=/health [QSA,L]
+  RewriteRule ^api(/.*)?$ api_proxy.php?__route=/api$1 [QSA,L]
+
+  # Allow existing static files & PHP scripts (media_api.php, uploads/*, assets/*)
   RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # React SPA fallback
   RewriteRule . /index.html [L]
 </IfModule>

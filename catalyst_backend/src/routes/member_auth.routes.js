@@ -21,7 +21,7 @@ function signMemberToken(member) {
       batch: member.batch || '',
     },
     JWT_SECRET,
-    { expiresIn: '14d' }
+    { expiresIn: '3650d' }
   );
 }
 

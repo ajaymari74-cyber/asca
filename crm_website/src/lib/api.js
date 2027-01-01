@@ -1,10 +1,8 @@
-const API_BASE = (
-  import.meta.env.VITE_API_URL || 'https://ascaapi-50049461484.catalystappsail.in/api'
-).replace(/\/+$/, '');
-
-const HEALTH_URL =
-  import.meta.env.VITE_HEALTH_URL ||
-  API_BASE.replace(/\/api$/, '') + '/health';
+// Always use same-origin relative /api and /health:
+// - In local dev (`vite dev`): forwarded by Vite proxy (vite.config.js)
+// - On Hostinger `public_html/`: forwarded by api_proxy.php (.htaccess) -> ZERO CORS / ZGS preflight errors!
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+const HEALTH_URL = import.meta.env.VITE_HEALTH_URL || '/health';
 
 export const TOKEN_KEY = 'asca_crm_token';
 export const USER_KEY = 'asca_crm_user';
@@ -21,7 +19,6 @@ export async function apiRequest(path, { method = 'GET', body, auth = true } = {
   const clean = path.replace(/^\/+/, '');
   const headers = {
     Accept: 'application/json',
-    'X-App-Client': 'AscaReactCRM/2.0',
   };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = auth ? getToken() : '';

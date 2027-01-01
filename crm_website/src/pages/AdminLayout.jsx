@@ -5,6 +5,7 @@ import {
   BookOpen,
   Briefcase,
   Calendar,
+  FolderOpen,
   Globe,
   Handshake,
   Image as ImageIcon,
@@ -32,12 +33,14 @@ import HealthBanner from '../components/HealthBanner';
 import CrudManager from '../components/CrudManager';
 import Footer from '../components/Footer';
 import { ContactInbox, DashboardHome, SettingsPage, UsersPage } from './SpecialPages';
+import FileManager from './FileManager';
 
 const NAV_GROUPS = [
   {
     label: 'Overview',
     items: [
       { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { key: 'files', label: 'File & Media Manager', icon: FolderOpen },
       { key: 'contact', label: 'Contact Inbox', icon: Mail },
     ],
   },
@@ -100,6 +103,7 @@ export default function AdminLayout() {
 
   function renderContent() {
     if (active === 'dashboard') return <DashboardHome onNavigate={selectTab} />;
+    if (active === 'files') return <FileManager />;
     if (active === 'contact') return <ContactInbox />;
     if (active === 'settings') return <SettingsPage />;
     if (active === 'users') return <UsersPage />;

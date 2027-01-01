@@ -2,41 +2,45 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Clean, restrained institutional palette — Stripe / Linear / GitHub inspired */
 :root {
-  --asca-bg: #f6f8fc;
+  --asca-bg: #f6f7f9;
   --asca-surface: #ffffff;
-  --asca-surface-2: #eef2ff;
+  --asca-surface-2: #eff6ff;
   --asca-ink: #0f172a;
-  --asca-muted: #52607a;
-  --asca-border: rgba(15, 23, 42, 0.09);
-  --asca-primary: #4f46e5;
-  --asca-primary-2: #7c3aed;
-  --asca-accent: #06b6d4;
-  --asca-emerald: #10b981;
-  --asca-amber: #f59e0b;
-  --asca-rose: #f43f5e;
+  --asca-muted: #475569;
+  --asca-border: #e2e8f0;
+  --asca-primary: #1d4ed8;
+  --asca-primary-hover: #1e40af;
+  --asca-primary-2: #1e40af;
+  --asca-accent: #0f766e;
+  --asca-emerald: #047857;
+  --asca-amber: #b45309;
+  --asca-rose: #be123c;
 }
 
 .dark {
-  --asca-bg: #070b14;
-  --asca-surface: #0f1629;
-  --asca-surface-2: #17213a;
-  --asca-ink: #f1f5f9;
-  --asca-muted: #94a3b8;
-  --asca-border: rgba(148, 163, 184, 0.14);
-  --asca-primary: #818cf8;
-  --asca-primary-2: #a78bfa;
-  --asca-accent: #22d3ee;
-  --asca-emerald: #34d399;
-  --asca-amber: #fbbf24;
-  --asca-rose: #fb7185;
+  --asca-bg: #0b0f14;
+  --asca-surface: #11161d;
+  --asca-surface-2: #17202e;
+  --asca-ink: #e6edf3;
+  --asca-muted: #8b949e;
+  --asca-border: #232b36;
+  --asca-primary: #3b82f6;
+  --asca-primary-hover: #2563eb;
+  --asca-primary-2: #2563eb;
+  --asca-accent: #2dd4bf;
+  --asca-emerald: #10b981;
+  --asca-amber: #f59e0b;
+  --asca-rose: #f43f5e;
 }
 
 html,
 body {
   background-color: var(--asca-bg);
   color: var(--asca-ink);
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   scroll-behavior: smooth;
 }
 
@@ -45,40 +49,59 @@ h2,
 h3,
 h4,
 .font-display {
-  font-family: "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.02em;
 }
 
+code,
+pre,
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp flat architectural cards — 1px hairline border, zero glow */
 .asca-card {
   background: var(--asca-surface);
   border: 1px solid var(--asca-border);
-  box-shadow: 0 10px 30px -18px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .dark .asca-card {
-  box-shadow: 0 12px 34px -18px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .asca-glass {
-  background: color-mix(in srgb, var(--asca-surface) 78%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--asca-border);
+  background: var(--asca-surface);
+  border-color: var(--asca-border);
 }
 
 .asca-hero-gradient {
-  background: radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.26), transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(6, 182, 212, 0.22), transparent 42%),
-    radial-gradient(circle at 52% 92%, rgba(124, 58, 237, 0.16), transparent 48%),
-    var(--asca-bg);
+  background-color: var(--asca-bg);
 }
 
+/* Restrained solid institutional primary button (no purple/cyan AI gradients) */
 .asca-btn-gradient {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #06b6d4 100%);
+  background-color: #1d4ed8;
   color: #ffffff;
+  border: 1px solid #1e40af;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
 .asca-btn-gradient:hover {
-  filter: brightness(1.06);
+  background-color: #1e40af;
+}
+
+.dark .asca-btn-gradient {
+  background-color: #2563eb;
+  border-color: #3b82f6;
+}
+
+.dark .asca-btn-gradient:hover {
+  background-color: #1d4ed8;
 }
 
 @keyframes asca-marquee {
@@ -93,7 +116,7 @@ h4,
 .animate-asca-marquee {
   display: flex;
   width: max-content;
-  animation: asca-marquee 28s linear infinite;
+  animation: asca-marquee 32s linear infinite;
 }
 
 .animate-asca-marquee:hover {
@@ -103,7 +126,7 @@ h4,
 @keyframes asca-fade-up {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -112,7 +135,7 @@ h4,
 }
 
 .animate-fade-up {
-  animation: asca-fade-up 0.35s ease-out both;
+  animation: asca-fade-up 0.2s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

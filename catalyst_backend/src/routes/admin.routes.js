@@ -2,7 +2,7 @@
 
 const express = require('express');
 const bcrypt = require('bcryptjs');
-const { query } = require('../config/db');
+const { query, getTableColumns } = require('../config/db');
 const cache = require('../utils/cache');
 const { signToken, requireAuth, requireAdmin, requireAdminOrWebhook } = require('../middleware/auth');
 const { ok, fail } = require('../utils/response');
@@ -57,37 +57,82 @@ router.post('/cache/invalidate', requireAdminOrWebhook, (req, res) => {
   return ok(res, { stats: cache.stats() }, 'Cache invalidated — mobile app will fetch fresh data immediately.');
 });
 
+// Nullable/date/unique columns where "" must become SQL NULL to prevent ER_DUP_ENTRY or date truncation
+const NULLIFY_EMPTY_FIELDS = new Set([
+  'email', 'regno', 'batch', 'designation', 'qualification', 'img_url',
+  'event_date', 'achievement_date', 'posted_date', 'alumni_batch',
+  'banner_url', 'invitation_url', 'report_pdf_url', 'report_title',
+  'thumbnail_url', 'company_logo_url', 'guest_img_url', 'award_img_url',
+  'website_url', 'package_info', 'location', 'icon_url', 'icon_type',
+  'subtitle', 'description', 'about', 'chief_guest_name',
+]);
+
+function normalizeFieldValue(field, val) {
+  if (val === undefined) return undefined;
+  if (val === null) return null;
+  if (typeof val === 'object') return JSON.stringify(val);
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (trimmed === '' && NULLIFY_EMPTY_FIELDS.has(field)) return null;
+    return trimmed;
+  }
+  return val;
+}
+
+function formatDbError(err, fallback) {
+  if (err.code === 'ER_DUP_ENTRY') {
+    return `Duplicate value already exists (${err.sqlMessage?.match(/for key '([^']+)'/)?.[1] || 'unique field'}). Leave optional fields blank.`;
+  }
+  if (err.code === 'ER_ROW_IS_REFERENCED_2' || err.code === 'ER_ROW_IS_REFERENCED') {
+    return 'Cannot modify or delete: this record is referenced by another table (committees, mentors, placements, or testimonials).';
+  }
+  if (err.code === 'ER_DATA_TOO_LONG') {
+    return `Value is too long for database column (${err.sqlMessage || ''}).`;
+  }
+  if (err.code === 'ER_TRUNCATED_WRONG_VALUE' || err.code === 'ER_TRUNCATED_WRONG_VALUE_FOR_FIELD') {
+    return `Invalid field format (${err.sqlMessage || ''}).`;
+  }
+  if (err.code === 'ER_BAD_FIELD_ERROR') {
+    return `Database column missing: ${err.sqlMessage || ''}. Run the latest migration SQL.`;
+  }
+  return err.sqlMessage ? `${fallback} (${err.sqlMessage})` : fallback;
+}
+
 // ── Generic CRUD helper for admin API management ─────────────────────────────
 function registerCrud(resource, { table, pk, fields, cachePrefixes = ['home:'] }) {
   router.post(`/${resource}`, requireAuth, async (req, res) => {
     try {
+      const existingCols = await getTableColumns(table);
       const cols = [];
       const vals = [];
       for (const f of fields) {
-        if (req.body[f] !== undefined) {
+        if (req.body[f] !== undefined && (!existingCols.size || existingCols.has(f))) {
           cols.push(`\`${f}\``);
-          vals.push(typeof req.body[f] === 'object' && req.body[f] !== null ? JSON.stringify(req.body[f]) : req.body[f]);
+          vals.push(normalizeFieldValue(f, req.body[f]));
         }
       }
       if (!cols.length) return fail(res, 'No valid fields provided.', 400);
       const placeholders = cols.map(() => '?').join(', ');
       const result = await query(`INSERT INTO \`${table}\` (${cols.join(', ')}) VALUES (${placeholders})`, vals);
       cache.invalidate(cachePrefixes);
-      return ok(res, { [pk]: Number(result.insertId) }, `${resource} created successfully.`, undefined, 201);
+      return ok(res, { [pk]: result.insertId ? Number(result.insertId) : req.body[pk] }, `${resource} created successfully.`, undefined, 201);
     } catch (err) {
       console.error(`[POST /api/${resource}]`, err);
-      return fail(res, err.code === 'ER_DUP_ENTRY' ? 'Duplicate record already exists.' : `Failed to create ${resource}.`, err.code === 'ER_DUP_ENTRY' ? 409 : 500);
+      return fail(res, formatDbError(err, `Failed to create ${resource}.`), err.code === 'ER_DUP_ENTRY' ? 409 : 500);
     }
   });
 
   router.put(`/${resource}/:id`, requireAuth, async (req, res) => {
     try {
+      const existingCols = await getTableColumns(table);
       const sets = [];
       const vals = [];
       for (const f of fields) {
-        if (req.body[f] !== undefined) {
+        // Never overwrite primary key in UPDATE SET (breaks FK references on master.asso_id!)
+        if (f === pk) continue;
+        if (req.body[f] !== undefined && (!existingCols.size || existingCols.has(f))) {
           sets.push(`\`${f}\` = ?`);
-          vals.push(typeof req.body[f] === 'object' && req.body[f] !== null ? JSON.stringify(req.body[f]) : req.body[f]);
+          vals.push(normalizeFieldValue(f, req.body[f]));
         }
       }
       if (!sets.length) return fail(res, 'No valid fields provided.', 400);
@@ -97,7 +142,7 @@ function registerCrud(resource, { table, pk, fields, cachePrefixes = ['home:'] }
       return ok(res, { [pk]: req.params.id }, `${resource} updated successfully.`);
     } catch (err) {
       console.error(`[PUT /api/${resource}/:id]`, err);
-      return fail(res, `Failed to update ${resource}.`);
+      return fail(res, formatDbError(err, `Failed to update ${resource}.`), err.code === 'ER_DUP_ENTRY' ? 409 : 500);
     }
   });
 
@@ -108,7 +153,7 @@ function registerCrud(resource, { table, pk, fields, cachePrefixes = ['home:'] }
       return ok(res, { deleted: true }, `${resource} deleted.`);
     } catch (err) {
       console.error(`[DELETE /api/${resource}/:id]`, err);
-      return fail(res, `Failed to delete ${resource}.`);
+      return fail(res, formatDbError(err, `Failed to delete ${resource}.`), err.code === 'ER_ROW_IS_REFERENCED_2' ? 409 : 500);
     }
   });
 }
